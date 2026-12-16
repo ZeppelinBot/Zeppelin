@@ -3,7 +3,7 @@ import { z } from "zod";
 import { noop } from "../../../utils.js";
 import { automodAction } from "../helpers.js";
 
-const configSchema = z.array(z.string())
+const configSchema = z.array(z.string()).max(20);
 
 export const AddReactionsAction = automodAction({
   configSchema,
@@ -21,7 +21,7 @@ export const AddReactionsAction = automodAction({
     }
 
     for (const [channelId, messageIds] of messageIdsByChannel.entries()) {
-      const channel = pluginData.guild.channels.cache.get(channelId as Snowflake)
+      const channel = pluginData.guild.channels.cache.get(channelId as Snowflake);
       if (!channel?.isTextBased?.()) continue;
 
       for (const messageId of messageIds) {
