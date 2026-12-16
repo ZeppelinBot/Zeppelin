@@ -8,10 +8,14 @@ interface HasAttachmentsMatchResult {
   attachmentCount: number;
 }
 
-const configSchema = z.strictObject({
-  min_count: z.number().int().min(0).nullable().default(1),
-  max_count: z.number().int().nullable().default(null),
-});
+const configSchema = z
+  .strictObject({
+    min_count: z.number().int().min(0).nullable().default(1),
+    max_count: z.number().int().nullable().default(null),
+  })
+  .refine((val) => val.min_count != null || val.max_count != null, {
+    message: "At least one of min_count or max_count must be set",
+  });
 
 export const HasAttachmentsTrigger = automodTrigger<HasAttachmentsMatchResult>()({
   configSchema,

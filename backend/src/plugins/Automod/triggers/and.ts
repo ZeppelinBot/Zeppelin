@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { AutomodTriggerBlueprint, AutomodTriggerMatchResult, automodTrigger } from "../helpers.js";
 import type { AutomodContext } from "../types.js";
+import { notChildTriggerNames } from "./not.js";
+
+// `not` can be nested, but `and` cannot: a rule's trigger list is already an OR,
+// so any combination can be written as a list of `and` blocks.
+const andChildTriggerNames = [...notChildTriggerNames, "match_regex", "match_links", "not"];
 
 interface AndTriggerMatchPart {
   triggerName: string;
@@ -17,21 +22,18 @@ interface CreateAndTriggerOpts {
 }
 
 export function createAndTrigger({ getAvailableTriggers }: CreateAndTriggerOpts) {
-  const triggerConfigSchema = z.lazy(() => {
-    const triggers = getAvailableTriggers();
-    const schemaShape: Record<string, z.ZodTypeAny> = {};
+  const triggers = getAvailableTriggers();
+  const schemaShape: Record<string, z.ZodTypeAny> = {};
+  for (const triggerName of andChildTriggerNames) {
+    schemaShape[triggerName] = triggers[triggerName].configSchema;
+  }
 
-    for (const [triggerName, trigger] of Object.entries(triggers)) {
-      schemaShape[triggerName] = trigger.configSchema;
-    }
-
-    return z
-      .strictObject(schemaShape)
-      .partial()
-      .refine((val) => Object.values(val).some((v) => v !== undefined), {
-        message: "Each sub-trigger must specify at least one trigger",
-      });
-  });
+  const triggerConfigSchema = z
+    .strictObject(schemaShape)
+    .partial()
+    .refine((val) => Object.values(val).some((v) => v !== undefined), {
+      message: "Each sub-trigger must specify at least one trigger",
+    });
 
   return automodTrigger<AndTriggerMatchResultExtra>()({
     configSchema: z.object({

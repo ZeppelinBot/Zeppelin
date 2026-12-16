@@ -81,10 +81,11 @@ export const availableTriggers: Record<string, AutomodTriggerBlueprint<any, any>
   thread_unarchive: ThreadUnarchiveTrigger,
 };
 
-availableTriggers.and = createAndTrigger({
+// `not` must be registered before `and`, which can contain it
+availableTriggers.not = createNotTrigger({
   getAvailableTriggers: () => availableTriggers,
 });
 
-availableTriggers.not = createNotTrigger({
+availableTriggers.and = createAndTrigger({
   getAvailableTriggers: () => availableTriggers,
 });

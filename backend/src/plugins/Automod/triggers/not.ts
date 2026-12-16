@@ -9,22 +9,31 @@ interface CreateNotTriggerOpts {
   getAvailableTriggers: () => Record<string, AutomodTriggerBlueprint<any, any>>;
 }
 
+// Message triggers whose "no match" reliably means the message does not match.
+// Spam, role, and mod action triggers have side effects or apply to other events, and
+// match_regex/match_links can miss due to regex timeouts or failed lookups, which would make `not` match.
+export const notChildTriggerNames = [
+  "any_message",
+  "match_words",
+  "match_invites",
+  "match_attachment_type",
+  "match_mime_type",
+  "has_attachments",
+];
+
 export function createNotTrigger({ getAvailableTriggers }: CreateNotTriggerOpts) {
-  const subTriggerSchema = z.lazy(() => {
-    const triggers = getAvailableTriggers();
-    const schemaShape: Record<string, z.ZodTypeAny> = {};
+  const triggers = getAvailableTriggers();
+  const schemaShape: Record<string, z.ZodTypeAny> = {};
+  for (const triggerName of notChildTriggerNames) {
+    schemaShape[triggerName] = triggers[triggerName].configSchema;
+  }
 
-    for (const [triggerName, trigger] of Object.entries(triggers)) {
-      schemaShape[triggerName] = trigger.configSchema;
-    }
-
-    return z
-      .strictObject(schemaShape)
-      .partial()
-      .refine((val) => Object.values(val).some((v) => v !== undefined), {
-        message: "Not trigger must specify at least one trigger",
-      });
-  });
+  const subTriggerSchema = z
+    .strictObject(schemaShape)
+    .partial()
+    .refine((val) => Object.values(val).some((v) => v !== undefined), {
+      message: "Not trigger must specify at least one trigger",
+    });
 
   return automodTrigger<NotTriggerMatchResultExtra>()({
     configSchema: z.object({
@@ -32,6 +41,11 @@ export function createNotTrigger({ getAvailableTriggers }: CreateNotTriggerOpts)
     }),
 
     async match({ ruleName, pluginData, context, triggerConfig }) {
+      // Only messages can be checked for a non-match; other events (joins, mod actions, etc.) never match
+      if (!context.message) {
+        return null;
+      }
+
       const definedEntries = Object.entries(triggerConfig.trigger).filter(([, v]) => v !== undefined);
       if (definedEntries.length < 1) {
         return null;
