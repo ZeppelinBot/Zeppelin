@@ -102,5 +102,76 @@ export const automodPluginDocs: ZeppelinPluginDocs = {
                     Bad custom status on user <@!{user.id}>:
                     {matchSummary}
       ~~~
+
+      ### Combining multiple triggers
+      The \`and\` trigger lets you require several triggers to match before the rule fires.
+
+      ~~~yml
+      automod:
+        config:
+          rules:
+            suspicious_links:
+              triggers:
+              - and:
+                  triggers:
+                  - match_words:
+                      words: ['free nitro', 'airdrop']
+                  - match_links:
+                      include_domains: ['example.com']
+              actions:
+                clean: true
+                warn:
+                  reason: 'Potential scam link'
+      ~~~
+
+      ### Negating a trigger
+      Use \`not\` to require a trigger *not* to match. This is useful for deny-by-default rules or allowlists.
+      \`not\` only matches messages and accepts \`any_message\`, \`match_words\`, \`match_invites\`, \`match_attachment_type\` and \`match_mime_type\`.
+      \`and\` accepts the same triggers plus \`match_regex\`, \`match_links\`, \`has_attachments\` and \`not\`.
+
+      ~~~yml
+      automod:
+        config:
+          rules:
+            only_invite_links:
+              triggers:
+                - and:
+                    triggers:
+                      - match_links:
+                          only_real_links: true
+                          include_words: ['http']  # catch any real link
+                      - not:
+                          trigger:
+                            match_invites:
+                              allow_group_dm_invites: false
+                              exclude_invite_codes: []  # matches any invite code
+              actions:
+                clean: true
+                warn:
+                  reason: 'Only Discord invite links are allowed'
+      ~~~
+
+      ### Combining \`and\` + \`not\`
+      This pattern is useful for "allowlists with exceptions" or more fine-grained filtering.
+
+      ~~~yml
+      automod:
+        config:
+          rules:
+            allow_trusted_links_only:
+              triggers:
+              - and:
+                  triggers:
+                  - match_links:
+                      include_domains: ['example.com']
+                  - not:
+                      trigger:
+                        match_words:
+                          words: ['beta', 'free']
+              actions:
+                clean: true
+                warn:
+                  reason: 'Only approved links without banned keywords are allowed'
+      ~~~
   `),
 };
