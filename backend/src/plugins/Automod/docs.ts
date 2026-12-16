@@ -126,8 +126,8 @@ export const automodPluginDocs: ZeppelinPluginDocs = {
 
       ### Negating a trigger
       Use \`not\` to require a trigger *not* to match. This is useful for deny-by-default rules or allowlists.
-      \`not\` only matches messages and accepts \`any_message\`, \`match_words\`, \`match_invites\`, \`match_attachment_type\`, \`match_mime_type\` and \`has_attachments\`.
-      \`and\` accepts the same triggers plus \`match_regex\`, \`match_links\` and \`not\`.
+      \`not\` only matches messages and accepts \`any_message\`, \`match_words\`, \`match_invites\`, \`match_attachment_type\` and \`match_mime_type\`.
+      \`and\` accepts the same triggers plus \`match_regex\`, \`match_links\`, \`has_attachments\` and \`not\`.
 
       ~~~yml
       automod:

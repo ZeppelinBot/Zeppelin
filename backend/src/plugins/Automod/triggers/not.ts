@@ -11,14 +11,14 @@ interface CreateNotTriggerOpts {
 
 // Message triggers whose "no match" reliably means the message does not match.
 // Spam, role, and mod action triggers have side effects or apply to other events, and
-// match_regex/match_links can miss due to regex timeouts or failed lookups, which would make `not` match.
+// match_regex/match_links/has_attachments can miss without checking (regex timeouts, failed lookups, no bounds set),
+// which would make `not` match.
 export const notChildTriggerNames = [
   "any_message",
   "match_words",
   "match_invites",
   "match_attachment_type",
   "match_mime_type",
-  "has_attachments",
 ];
 
 export function createNotTrigger({ getAvailableTriggers }: CreateNotTriggerOpts) {

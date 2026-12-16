@@ -5,7 +5,7 @@ import { notChildTriggerNames } from "./not.js";
 
 // `not` can be nested, but `and` cannot: a rule's trigger list is already an OR,
 // so any combination can be written as a list of `and` blocks.
-const andChildTriggerNames = [...notChildTriggerNames, "match_regex", "match_links", "not"];
+const andChildTriggerNames = [...notChildTriggerNames, "match_regex", "match_links", "has_attachments", "not"];
 
 interface AndTriggerMatchPart {
   triggerName: string;
