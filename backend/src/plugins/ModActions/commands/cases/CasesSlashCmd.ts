@@ -15,7 +15,7 @@ const opts = [
   }),
   slashOptions.string({
     name: "reason",
-    description: "Filter cases containing this text in the case reason",
+    description: "Filter cases whose reason or updates contain this text",
     required: false,
   }),
   slashOptions.boolean({ name: "notes", description: "To filter notes", required: false }),

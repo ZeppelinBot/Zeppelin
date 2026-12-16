@@ -25,9 +25,7 @@ const maxExpandedCases = 8;
 function filterCasesByReason(cases: Case[], reason: string): Case[] {
   const normalizedReason = reason.toLowerCase();
 
-  return cases.filter((theCase) =>
-    theCase.notes?.some((note) => note.body.toLowerCase().includes(normalizedReason)),
-  );
+  return cases.filter((theCase) => theCase.notes?.some((note) => note.body.toLowerCase().includes(normalizedReason)));
 }
 
 async function sendExpandedCases(
@@ -197,7 +195,7 @@ async function casesModCmd(
     const cases =
       filteredCases && totalCases > maxExpandedCases
         ? filteredCases.slice(0, maxExpandedCases)
-        : filteredCases ?? (await casesPlugin.getRecentCasesByMod(modId ?? author.id, 8, 0, casesFilters));
+        : (filteredCases ?? (await casesPlugin.getRecentCasesByMod(modId ?? author.id, 8, 0, casesFilters)));
 
     await sendExpandedCases(pluginData, context, totalCases, cases, show);
     return;

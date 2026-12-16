@@ -144,10 +144,7 @@ export class GuildCases extends BaseGuildRepository {
     });
   }
 
-  async getByModId(
-    modId: string,
-    filters: Omit<FindOptionsWhere<Case>, "guild_id" | "mod_id"> = {},
-  ): Promise<Case[]> {
+  async getByModId(modId: string, filters: Omit<FindOptionsWhere<Case>, "guild_id" | "mod_id"> = {}): Promise<Case[]> {
     const where: FindOptionsWhere<Case> = {
       guild_id: this.guildId,
       mod_id: modId,
