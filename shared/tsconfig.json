@@ -3,12 +3,10 @@
   "compilerOptions": {
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
-    "baseUrl": "./src",
     "rootDir": "./src",
     "outDir": "./dist",
-    
-    "composite": true,
-    "declaration": true
+    "declaration": true,
+    "resolveJsonModule": true
   },
   "include": ["src/**/*.ts"]
 }
