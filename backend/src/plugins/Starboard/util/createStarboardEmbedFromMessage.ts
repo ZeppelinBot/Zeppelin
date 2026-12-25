@@ -1,6 +1,7 @@
-import { GuildChannel, Message } from "discord.js";
+import { GuildChannel, Message, MessageFlags } from "discord.js";
 import path from "path";
 import { EMPTY_CHAR, EmbedWith, renderUsername } from "../../../utils.js";
+import { getComponentsV2Content } from "./getComponentsV2Content.js";
 
 const imageAttachmentExtensions = ["jpeg", "jpg", "png", "gif", "webp"];
 const audioAttachmentExtensions = ["wav", "mp3", "m4a"];
@@ -29,6 +30,31 @@ export function createStarboardEmbedFromMessage(
   }
 
   embed.author.icon_url = (msg.member ?? msg.author).displayAvatarURL();
+
+  // Messages that use components v2 have no content or embeds
+  if (msg.flags.has(MessageFlags.IsComponentsV2)) {
+    const { text, imageUrl, thumbnailUrl, hasVideo, hasSpoiler } = getComponentsV2Content(msg.components);
+
+    if (text) {
+      embed.description = text;
+    }
+
+    if (imageUrl) {
+      embed.image = { url: imageUrl };
+    } else if (hasVideo) {
+      embed.fields.push({ name: EMPTY_CHAR, value: `*Message contains a video*` });
+    }
+
+    if (thumbnailUrl) {
+      embed.thumbnail = { url: thumbnailUrl };
+    }
+
+    if (hasSpoiler) {
+      embed.fields.push({ name: EMPTY_CHAR, value: `*Message contains spoilers*` });
+    }
+
+    return embed;
+  }
 
   // The second condition here checks for messages with only an image link that is then embedded.
   // The message content in that case is hidden by the Discord client, so we hide it here too.
